@@ -11,7 +11,7 @@ import pandas as pd
 from etl_pipeline import etl
 
 # ---- Étape 1 : jeu de test (résultat prédit AVANT de lancer, Partie 1) ----
-NB_ATTENDU = None  # COMPLÉTEZ
+NB_ATTENDU = 22
 
 
 def lire_sortie(dossier: str) -> pd.DataFrame:

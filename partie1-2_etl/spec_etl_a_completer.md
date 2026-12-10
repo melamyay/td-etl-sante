@@ -16,6 +16,7 @@
     - dossier absent -> exception, journalisée en ERROR, l'exécution est notée en erreur ;
     - aucun fichier CSV dans le dossier -> WARN ;
     - fichier illisible ou sans `id_post` / `date_heure_post` -> WARN, on l'ignore et on passe au suivant.
+    -   - séparateur `;` au lieu de `,` -> on le détecte sur l'en-tête, on corrige et on journalise un WARN.
 
 ## 2. Transformation
 | Règle | Pourquoi | Fonction pandas envisagée |
@@ -41,8 +42,18 @@
 
 ## 5. Jeu de test (`data_test/`)
 - Cas couverts par chaque fichier : 
+    - `2020-01-01/forum1.csv` : premier chargement, 5 posts (1 à 5), séparateur `;` ;
+    - `2020-01-02/forum1.csv` : 6 posts dont le 5 déjà chargé -> 5 nouveaux ;
+    - `2020-01-03/forum1.csv` : 7 posts dont le 9 et le 10 déjà chargés -> 5 nouveaux ;
+    - `2020-01-03/forum2.csv` : nouveau forum qui apparaît en cours de route -> 7 nouveaux.
+    
 - Pièges repérés : 
-- Résultat attendu après les 3 extractions (nombre de posts uniques, forums) : 
+    - séparateur `;` le 01/01 : sans correction, le fichier est lu en une seule colonne et les posts 1 à 4 sont perdus. Règle : on corrige le séparateur et on journalise un WARN ;
+     - noms de fichiers sans date (`forum1.csv`) : `forum` = partie avant le `_`, ou le nom entier s'il n'y en a pas ;
+     - forum absent les premiers jours : pas une erreur, il est chargé normalement ;
+     - posts repris d'un jour sur l'autre : gérés par le dédoublonnage sur `id_post`.
+
+- Résultat attendu après les 3 extractions (nombre de posts uniques, forums) :  22 posts uniques (forum1 : 15, forum2 : 7).
 
 ## 6. Fonctions
 | Fonction | Entrée | Sortie | Fichier |
