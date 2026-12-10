@@ -79,8 +79,19 @@ def transform_data(df: pd.DataFrame) -> pd.DataFrame:
     4. compteurs en entiers (pd.to_numeric(...).astype("Int64"))
     5. dédoublonnage sur id_post en gardant l'extraction la plus récente
     """
-    # COMPLÉTEZ
-    return df
+    df = df.copy()
+    df.columns = normaliser_colonnes(df.columns)
+
+    df["id_post"] = df["id_post"].astype("string").str.strip().replace("", pd.NA)
+    df["date_heure_post"] = pd.to_datetime(df["date_heure_post"], errors="coerce")
+    df = df.dropna(subset=["id_post", "date_heure_post"])
+
+    for colonne in COLONNES_ENTIERES:
+        if colonne in df.columns:
+            df[colonne] = pd.to_numeric(df[colonne], errors="coerce").astype("Int64")
+
+    df = df.sort_values("date_extraction", kind="stable")
+    return df.drop_duplicates(subset="id_post", keep="last").reset_index(drop=True)
 
 
 def load_data(df: pd.DataFrame, fichier_sortie: Path) -> dict:
