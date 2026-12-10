@@ -100,4 +100,20 @@ def load_data(df: pd.DataFrame, fichier_sortie: Path) -> dict:
     Renvoie {forum: nombre de posts NOUVEAUX}.
     Question : quand un id_post existe déjà, quelle ligne gardez-vous ?
     """
-    # COMPLÉTEZ
+    if fichier_sortie.exists():
+        existant = pd.read_csv(fichier_sortie, dtype={"id_post": str}, parse_dates=["date_heure_post"])
+    else:
+        existant = pd.DataFrame(columns=df.columns)
+
+    nouveaux = df[~df["id_post"].isin(existant["id_post"])]
+    nb_nouveaux = {forum: int((nouveaux["forum"] == forum).sum()) for forum in df["forum"].unique()}
+
+    morceaux = [table for table in (existant, df) if not table.empty]
+    if morceaux:
+        fusion = (pd.concat(morceaux, ignore_index=True)
+                  .sort_values("date_extraction", kind="stable")  # à date égale, la ligne du jour gagne
+                  .drop_duplicates(subset="id_post", keep="last"))
+        fichier_sortie.parent.mkdir(parents=True, exist_ok=True)
+        fusion.to_csv(fichier_sortie, index=False)
+    return nb_nouveaux
+
