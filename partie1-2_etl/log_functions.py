@@ -22,9 +22,11 @@ def get_logger(log_path: str, level: int = logging.INFO) -> logging.Logger:
     logger = logging.getLogger(f"etl.{Path(log_path).resolve()}")
     logger.setLevel(level)
     logger.propagate = False
-    if not logger.handlers:  # sinon chaque appel à etl() ajouterait des handlers en double
-        # COMPLÉTEZ : créer un logging.FileHandler(log_path, encoding="utf-8")
-        #             et un logging.StreamHandler(), leur appliquer
-        #             logging.Formatter(FORMAT, DATEFMT), puis les ajouter au logger
+    if not logger.handlers:  
+        formatter = logging.Formatter(FORMAT, DATEFMT)
+        for handler in (logging.FileHandler(log_path, mode="a", encoding="utf-8"),
+                        logging.StreamHandler()):
+            handler.setFormatter(formatter)
+            logger.addHandler(handler)
         pass
     return logger
